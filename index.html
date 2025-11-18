@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Próximamente</title>
+
+    <style>
+        /* --- CARGA DE FUENTES --- */
+        @font-face {
+            font-family: 'PunkBabe';
+            src: url('PUNKBABE TRIAL.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'PunkTypewriter';
+            src: url('Punk Typewriter.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes floating {
+            0% { transform: translate(0px, 0px) rotate(0deg); }
+            25% { transform: translate(3px, -5px) rotate(1deg); }
+            50% { transform: translate(0px, -2px) rotate(0deg); }
+            75% { transform: translate(-3px, -5px) rotate(-1deg); }
+            100% { transform: translate(0px, 0px) rotate(0deg); }
+        }
+
+        @keyframes floatingSignature {
+            0% { transform: rotate(-20deg) translate(0px, 0px); }
+            50% { transform: rotate(-22deg) translate(3px, -5px); }
+            100% { transform: rotate(-20deg) translate(0px, 0px); }
+        }
+
+        @keyframes blobMorph {
+            0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+            33% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; }
+            66% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
+            100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
+        }
+
+        @keyframes ambientLight {
+            0% { opacity: 0.1; }
+            25% { opacity: 0.25; } 
+            50% { opacity: 0.1; }
+            75% { opacity: 0.3; } 
+            100% { opacity: 0.1; }
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            background-color: #d4c5a3;
+            background-image: radial-gradient(circle, #e6d6b6 0%, #8f7e5e 100%);
+            color: #2e1f10;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* CAPAS VISUALES */
+        #shadows-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .shadow-walker {
+            position: absolute;
+            background: #0f0a05;
+            filter: blur(35px);
+            opacity: 0;
+            animation: blobMorph 8s infinite ease-in-out alternate;
+            will-change: transform, opacity;
+        }
+
+        #rippleCanvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; 
+            pointer-events: none; 
+            opacity: 0.6; 
+        }
+
+        .sheet-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 3;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
+            box-shadow: inset 0 0 120px rgba(0,0,0,0.5);
+        }
+
+        .light-flicker {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 4;
+            background: white;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            animation: ambientLight 12s ease-in-out infinite;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px; 
+            padding: 20px;
+            position: relative;
+            z-index: 10; 
+        }
+
+        /* --- TIPOGRAFÍA --- */
+        h1 {
+            font-family: 'PunkBabe', sans-serif; 
+            font-size: 8rem; 
+            letter-spacing: normal; 
+            margin: 0 auto 30px auto; 
+            line-height: 1.1;
+            color: #1a120b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            animation: floating 8s ease-in-out infinite;
+        }
+        
+        .subtitle {
+            font-family: 'PunkTypewriter', monospace;
+            font-size: 1.75rem; 
+            line-height: 1.4;
+            margin-bottom: 50px;
+            letter-spacing: 1px;
+            animation: floating 9s ease-in-out infinite;
+            animation-delay: 1s; 
+        }
+
+        .quote {
+            font-family: 'PunkTypewriter', monospace;
+            font-size: 1.4rem;
+            margin-bottom: 80px;
+            opacity: 0.85;
+            font-weight: bold;
+            animation: floating 10s ease-in-out infinite;
+            animation-delay: 2s;
+        }
+
+        footer {
+            font-family: 'PunkTypewriter', monospace;
+            font-size: 1.2rem;
+            margin-top: auto;
+            opacity: 0.7;
+            animation: floating 7s ease-in-out infinite;
+            animation-delay: 0.5s;
+        }
+
+        .footer-censored-dale {
+            font-family: 'PunkBabe', sans-serif; 
+            font-size: 1.2em; 
+            letter-spacing: normal; 
+            color: #1a120b;
+        }
+
+        .signature {
+            position: absolute;
+            bottom: 40px; 
+            right: 40px; 
+            width: 220px; 
+            height: auto;
+            transform: rotate(-20deg); 
+            z-index: 15; 
+            opacity: 0.8; 
+            filter: blur(0.5px) sepia(0.4) contrast(1.1); 
+            mix-blend-mode: multiply; 
+            animation: floatingSignature 11s ease-in-out infinite;
+        }
+
+        #sound-hint {
+            position: fixed;
+            top: 20px;
+            font-family: 'PunkTypewriter', monospace;
+            font-size: 0.8rem;
+            opacity: 0.4;
+            z-index: 20;
+            pointer-events: none;
+            transition: opacity 1s;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 4.5rem; }
+            .subtitle { font-size: 1.3rem; }
+            .signature { width: 160px; bottom: 20px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="shadows-container"></div>
+    <canvas id="rippleCanvas"></canvas>
+    <div class="sheet-overlay"></div>
+    <div class="light-flicker"></div>
+
+    <audio id="musicAudio" loop>
+        <source src="lluvia.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="ambienceAudio" loop>
+        <source src="bar.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="sound-hint">( clic para activar sonido )</div>
+
+    <div class="container">
+        <h1>Dale</h1>
+        <p class="subtitle">
+            Una canción sobre perderse,<br>
+            romperse y volver a intentar encontrarse.
+        </p>
+        <p class="quote">
+            *A veces sanar no cambia nada..., pero igual lo intentamos.*
+        </p>
+        <footer>
+            © 2025 - Próximamente: <span class="footer-censored-dale">Dale</span>
+        </footer>
+    </div>
+
+    <img src="firma-panda.png" alt="Firma Panda" class="signature">
+
+    <script>
+        // --- CONFIGURACIÓN DE AUDIO DUAL ---
+        const musicTrack = document.getElementById('musicAudio');
+        const ambienceTrack = document.getElementById('ambienceAudio');
+        const hint = document.getElementById('sound-hint');
+
+        // MEZCLA DE VOLUMEN
+        musicTrack.volume = 0.8; // Música alta (80%)
+        ambienceTrack.volume = 0.4; // Ruido de fondo medio (40%)
+
+        // ACTIVADOR DE SONIDO (Ambas pistas a la vez)
+        document.body.addEventListener('click', () => {
+            musicTrack.play().catch(e => console.log("Error Música:", e));
+            ambienceTrack.play().catch(e => console.log("Error Ambiente:", e));
+            hint.style.opacity = 0;
+        }, { once: true });
+
+
+        // --- SISTEMA DE ONDAS ---
+        const canvas = document.getElementById('rippleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        let ripples = [];
+        class OrganicRipple {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.baseRadius = 0; 
+                this.maxRadius = Math.random() * 120 + 60; 
+                this.speed = Math.random() * 0.4 + 0.1; 
+                this.opacity = 1;
+                this.lineWidth = 2;
+                this.vertexCount = 12;
+                this.offsets = [];
+                for (let i = 0; i < this.vertexCount; i++) {
+                    this.offsets.push(0.8 + Math.random() * 0.4);
+                }
+            }
+            update() {
+                this.baseRadius += this.speed;
+                this.opacity -= 0.0025; 
+            }
+            drawShape(ctx, radiusMultiplier, opacity) {
+                ctx.beginPath();
+                let points = [];
+                for (let i = 0; i < this.vertexCount; i++) {
+                    let angle = (Math.PI * 2 / this.vertexCount) * i;
+                    let r = (this.baseRadius * radiusMultiplier) * this.offsets[i];
+                    points.push({ x: this.x + Math.cos(angle) * r, y: this.y + Math.sin(angle) * r });
+                }
+                let firstPoint = points[0];
+                let lastPoint = points[points.length - 1];
+                let midX = (firstPoint.x + lastPoint.x) / 2;
+                let midY = (firstPoint.y + lastPoint.y) / 2;
+                ctx.moveTo(midX, midY);
+                for (let i = 0; i < points.length; i++) {
+                    let p1 = points[i];
+                    let p2 = points[(i + 1) % points.length];
+                    let midPointX = (p1.x + p2.x) / 2;
+                    let midPointY = (p1.y + p2.y) / 2;
+                    ctx.quadraticCurveTo(p1.x, p1.y, midPointX, midPointY);
+                }
+                ctx.strokeStyle = `rgba(50, 35, 20, ${opacity})`;
+                ctx.lineWidth = this.lineWidth;
+                ctx.stroke();
+            }
+            draw() {
+                this.drawShape(ctx, 1.0, this.opacity);
+                if (this.baseRadius > 20) this.drawShape(ctx, 0.7, this.opacity * 0.5);
+            }
+        }
+
+        // --- SISTEMA DE SOMBRAS (CROWD) ---
+        const shadowContainer = document.getElementById('shadows-container');
+        function spawnShadow() {
+            const el = document.createElement('div');
+            el.classList.add('shadow-walker');
+            const width = Math.random() * 150 + 100; 
+            const height = Math.random() * 300 + 200; 
+            el.style.width = `${width}px`;
+            el.style.height = `${height}px`;
+            const topPos = Math.random() * 80 + 10; 
+            el.style.top = `${topPos}%`;
+            const duration = Math.random() * 10 + 8; 
+            const direction = Math.random() > 0.5 ? 'left' : 'right'; 
+            el.style.transition = `transform ${duration}s linear, opacity 2s ease-in-out`;
+            
+            if (direction === 'left') {
+                el.style.left = '-300px';
+                setTimeout(() => {
+                    el.style.opacity = Math.random() * 0.4 + 0.2; 
+                    el.style.transform = `translateX(${window.innerWidth + 400}px)`;
+                }, 50);
+            } else {
+                el.style.left = `${window.innerWidth + 100}px`;
+                setTimeout(() => {
+                    el.style.opacity = Math.random() * 0.4 + 0.2;
+                    el.style.transform = `translateX(-${window.innerWidth + 400}px)`;
+                }, 50);
+            }
+            shadowContainer.appendChild(el);
+            setTimeout(() => { el.remove(); }, duration * 1000 + 100);
+        }
+
+        // BUCLES DE ANIMACIÓN
+        spawnShadow(); spawnShadow(); spawnShadow();
+        setInterval(() => { if(Math.random() > 0.2) spawnShadow(); }, 1200);
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (Math.random() < 0.015) ripples.push(new OrganicRipple());
+            for (let i = 0; i < ripples.length; i++) {
+                ripples[i].update();
+                ripples[i].draw();
+                if (ripples[i].opacity <= 0) {
+                    ripples.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+</body>
+</html>
